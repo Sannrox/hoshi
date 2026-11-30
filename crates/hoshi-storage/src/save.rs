@@ -218,6 +218,7 @@ pub fn save_state(conn: &mut Connection, state: &GameState) -> Result<(), SaveEr
          DELETE FROM daily_slots;
          DELETE FROM daily_meta;
          DELETE FROM moons;
+         DELETE FROM station_gates;
          DELETE FROM debris;
          DELETE FROM tutorial_seen;
          DELETE FROM tutorial_meta;
@@ -11600,6 +11601,8 @@ label = "Leave it"
         state.buildings.jump_gate = 1;
         state.station_gate_ready.insert(Coord::HOME, 90);
         state.station_gate_ready.insert(dest, 120);
+        // Twice: every save rewrites the table, so a stale row must not collide.
+        save_state(&mut conn, &state).unwrap();
         save_state(&mut conn, &state).unwrap();
         let loaded = load_state(&conn, BalanceConfig::default()).unwrap();
         assert_eq!(loaded.station_gate_ready.get(&Coord::HOME), Some(&90));
